@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Kalkylator Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .dashboard {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 380px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            background: #0078ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #005fcc;
+        }
+        #result {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        #history {
+            margin-top: 20px;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+        }
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h2>Kalkylator Dashboard</h2>
+
+    <input id="expression" type="text" placeholder="Skriv t.ex. 2+3*5-4/2">
+
+    <button id="calcBtn">Beräkna</button>
+
+    <div id="result"></div>
+
+    <div id="history"></div>
+</div>
+
+<script>
+    const historyDiv = document.getElementById('history');
+
+    function addToHistory(expr, result) {
+        const item = document.createElement('div');
+        item.className = "history-item";
+        item.textContent = `${expr} = ${result}`;
+        historyDiv.prepend(item);
+    }
+
+    async function calculate() {
+        const expr = document.getElementById('expression').value.trim();
+
+        if (!expr) {
+            document.getElementById('result').textContent = "Skriv ett uttryck.";
+            return;
+        }
+
+        try {
+            const url = `/api/evaluate?expression=${encodeURIComponent(expr)}`;
+            const response = await fetch(url);
+
+            const text = await response.text();
+
+            if (!response.ok) {
+                document.getElementById('result').textContent = text;
+                return;
+            }
+
+            const formatted = Number(text).toLocaleString('sv-SE', { maximumFractionDigits: 10 });
+            document.getElementById('result').textContent = `Resultat: ${formatted}`;
+
+            addToHistory(expr, formatted);
+
+        } catch (err) {
+            document.getElementById('result').textContent = "Kunde inte kontakta servern.";
+        }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+
+    document.getElementById('expression').addEventListener('keypress', (e) => {
+        if (e.key === "Enter") calculate();
+    });
+</script>
+
+</body>
+</html>
